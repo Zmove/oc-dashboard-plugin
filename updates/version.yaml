@@ -7,3 +7,6 @@
     - "Le bloc Interlocuteur affiche un pictogramme à la place de la photo."
 1.0.4:
     - "Nouveau bloc HTML personnalisé (code HTML affiché tel quel, scripts compris)."
+1.0.5:
+    - "Les blocs d'une même ligne du tableau de bord classique s'alignent à la même hauteur."
+    - "Le bloc Statut affiche l'engagement d'uptime (en %), à saisir dans sa configuration, à côté de la date de mise en ligne."

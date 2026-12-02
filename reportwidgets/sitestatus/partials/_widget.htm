@@ -22,16 +22,28 @@
             </div>
         </div>
 
-        <?php if ($launchDate): ?>
+        <?php if ($launchDate || $uptimeCommitment): ?>
             <ul class="zm-dash-facts">
-                <li class="zm-dash-fact">
-                    <span class="zm-dash-fact__icon zm-dash-tone--launch"><i class="ph ph-calendar-check"></i></span>
-                    <div class="zm-dash-fact__text">
-                        <span class="zm-dash-fact__label"><?= $isLaunched ? 'Mise en ligne' : 'Mise en ligne prévue' ?></span>
-                        <span class="zm-dash-fact__value"><?= e($launchDate) ?></span>
-                        <span class="zm-dash-fact__meta"><?= e($launchAge) ?></span>
-                    </div>
-                </li>
+                <?php if ($launchDate): ?>
+                    <li class="zm-dash-fact">
+                        <span class="zm-dash-fact__icon zm-dash-tone--launch"><i class="ph ph-calendar-check"></i></span>
+                        <div class="zm-dash-fact__text">
+                            <span class="zm-dash-fact__label"><?= $isLaunched ? 'Mise en ligne' : 'Mise en ligne prévue' ?></span>
+                            <span class="zm-dash-fact__value"><?= e($launchDate) ?></span>
+                            <span class="zm-dash-fact__meta"><?= e($launchAge) ?></span>
+                        </div>
+                    </li>
+                <?php endif ?>
+                <?php if ($uptimeCommitment): ?>
+                    <li class="zm-dash-fact">
+                        <span class="zm-dash-fact__icon zm-dash-tone--uptime"><i class="ph ph-gauge"></i></span>
+                        <div class="zm-dash-fact__text">
+                            <span class="zm-dash-fact__label">Engagement d'uptime</span>
+                            <span class="zm-dash-fact__value"><?= e($uptimeCommitment['rate']) ?></span>
+                            <span class="zm-dash-fact__meta"><?= e($uptimeCommitment['note']) ?></span>
+                        </div>
+                    </li>
+                <?php endif ?>
             </ul>
         <?php endif ?>
 

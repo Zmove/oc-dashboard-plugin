@@ -49,6 +49,7 @@
 .zm-dash-tone--maintenance { --zm-dash-accent-rgb: 230, 126, 34; }
 .zm-dash-tone--launch { --zm-dash-accent-rgb: 20, 184, 166; }
 .zm-dash-tone--php { --zm-dash-accent-rgb: 119, 123, 180; }
+.zm-dash-tone--uptime { --zm-dash-accent-rgb: 59, 130, 246; }
 .zm-dash-tone--neutral { --zm-dash-accent-rgb: 128, 128, 140; }
 .zm-dash-tone--october { --zm-dash-accent-rgb: 14, 165, 233; }
 .zm-dash-tone--contact { --zm-dash-accent-rgb: 99, 102, 241; }
@@ -213,7 +214,32 @@
 /* Classic dashboard (default up to October CMS 3.x): the root doubles as the core "report-widget"
    card, whose 15px padding the footer bar bleeds into, and the drag handle shown when hovering a
    sortable widget needs room next to the header badge, as the core widget titles make. */
-.zm-dash--legacy { height: 100%; }
+/* The classic dashboard lays its widgets out with Isotope (masonry), absolutely positioned at
+   their natural height, so widgets sharing a row end at different heights. Whenever one of ours
+   sits in it, the list becomes a wrapping flex row instead, overriding Isotope's inline
+   positions, so every widget in a row stretches to the tallest one. The item being dragged keeps
+   its absolute position, and the 100% wide separators still start the "new row" widgets. */
+.report-container > ul:has(.zm-dash--legacy) { display: flex; flex-wrap: wrap; height: auto !important; }
+.report-container > ul:has(.zm-dash--legacy) > .item { float: none; }
+.report-container > ul:has(.zm-dash--legacy) > .item:not(.dragged) {
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    transform: none !important;
+}
+.report-container > ul:has(.zm-dash--legacy) > .item:not(.placeholder):not(.separator) { display: flex; }
+.report-container > ul:has(.zm-dash--legacy) > .item > .content {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+.report-container > ul:has(.zm-dash--legacy) > .item > .content > div[id] {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+}
+.zm-dash--legacy { flex: 1 1 auto; }
 .zm-dash--legacy .zm-dash-footer {
     margin: auto -15px -15px;
     padding: 10px 15px;

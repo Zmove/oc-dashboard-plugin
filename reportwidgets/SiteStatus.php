@@ -12,7 +12,8 @@ use Zmove\Dashboard\Classes\WidgetBase;
 
 /**
  * Displays the website's live status along with a link to the maintenance mode settings page,
- * and the go live date entered once when configuring the widget.
+ * the go live date entered once when configuring the widget, and the uptime commitment (the
+ * availability rate promised to the client, such as 99.5%) entered there too.
  */
 class SiteStatus extends WidgetBase
 {
@@ -27,6 +28,13 @@ class SiteStatus extends WidgetBase
                 'type' => 'string',
                 'validationPattern' => '^$|^(0[1-9]|[12][0-9]|3[01])\/(0[1-9]|1[0-2])\/[0-9]{4}$',
                 'validationMessage' => 'Utilisez le format JJ/MM/AAAA',
+            ],
+            'uptimeCommitment' => [
+                'title' => 'Engagement d\'uptime (%)',
+                'description' => 'Taux de disponibilité garanti, par exemple 99.5',
+                'type' => 'string',
+                'validationPattern' => '^$|^\\s*(100([.,]0+)?|[0-9]{1,2}([.,][0-9]{1,3})?)\\s*%?\\s*$',
+                'validationMessage' => 'Saisissez un pourcentage entre 0 et 100, par exemple 99.5',
             ],
         ];
     }
@@ -49,6 +57,44 @@ class SiteStatus extends WidgetBase
         $this->vars['launchDate'] = $launchDate ? $this->longDate($launchDate) : null;
         $this->vars['isLaunched'] = !$launchDate || !$launchDate->isFuture();
         $this->vars['launchAge'] = $launchDate ? $this->relativeAge($launchDate) : null;
+
+        $this->vars['uptimeCommitment'] = $this->uptimeCommitment($this->property('uptimeCommitment'));
+    }
+
+    /**
+     * uptimeCommitment formats the availability rate entered in the widget settings the French
+     * way ("99,5 %"), along with the downtime it allows over an average month, which makes the
+     * figure concrete for the client. Accepts a comma or a dot and an optional "%" sign.
+     */
+    protected function uptimeCommitment($value): ?array
+    {
+        $value = trim(str_replace([',', '%'], ['.', ''], (string) $value));
+        if ($value === '' || !is_numeric($value)) {
+            return null;
+        }
+
+        $rate = (float) $value;
+        if ($rate <= 0 || $rate > 100) {
+            return null;
+        }
+
+        // Average month length over a year (365.25 / 12 days), in minutes.
+        $allowed = (int) round((100 - $rate) / 100 * 365.25 / 12 * 24 * 60);
+
+        if ($allowed === 0) {
+            $note = 'Aucune interruption tolérée';
+        }
+        else {
+            $hours = intdiv($allowed, 60);
+            $minutes = $allowed % 60;
+            $duration = trim(($hours ? $hours . ' h ' : '') . ($minutes ? $minutes . ' min' : ''));
+            $note = 'Soit ' . $duration . ' d\'arrêt max. par mois';
+        }
+
+        return [
+            'rate' => rtrim(rtrim(number_format($rate, 3, ',', ''), '0'), ',') . ' %',
+            'note' => $note,
+        ];
     }
 
     protected function parseDate($date): ?Carbon
